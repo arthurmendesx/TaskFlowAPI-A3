@@ -78,6 +78,16 @@ curl -X POST http://127.0.0.1:8000/tasks \
 
 Página simples em `frontend/index.html` (HTML e JavaScript puros) que consome a API: lista tarefas com filtros, cria, conclui/reabre e exclui. Com a API rodando, abra o arquivo no navegador. No campo "URL base da API" você pode trocar `http://127.0.0.1:8000` pelo endereço publicado.
 
+## Deploy no Render
+
+O arquivo `render.yaml` descreve o serviço para o Render (Blueprint). Para publicar:
+
+1. No Render, crie um novo serviço a partir deste repositório (New → Blueprint).
+2. O Render instala `requirements.txt` e inicia a API com `uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
+3. Ao final do deploy, a URL pública aparece no painel. O Swagger fica em `<URL>/docs`.
+
+Observações: no plano gratuito, a API entra em repouso após um tempo sem uso e leva alguns segundos para responder de novo. O SQLite fica no disco do serviço, que é apagado a cada novo deploy.
+
 ## Documentação Swagger
 
 - Link público do Swagger: **[a definir após o deploy na Vercel]**
