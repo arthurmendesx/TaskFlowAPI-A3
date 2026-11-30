@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskFlow — Demonstração</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 820px; margin: 24px auto; padding: 0 16px; color: #222; }
+    h1 { margin-bottom: 4px; }
+    .muted { color: #666; font-size: 14px; }
+    fieldset { border: 1px solid #ccc; border-radius: 6px; margin-bottom: 16px; }
+    input, select, textarea { padding: 6px; margin: 4px 0; width: 100%; box-sizing: border-box; }
+    button { padding: 6px 12px; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td { border-bottom: 1px solid #eee; padding: 8px; text-align: left; font-size: 14px; }
+    .concluida { text-decoration: line-through; color: #888; }
+    .alta { color: #b00020; font-weight: bold; }
+    #mensagem { padding: 8px; margin: 8px 0; border-radius: 4px; display: none; }
+    .ok { background: #e6f4ea; } .erro { background: #fde7e9; }
+  </style>
+</head>
+<body>
+  <h1>TaskFlow</h1>
+  <p class="muted">Front-end de demonstração para a TaskFlow API (A3 — Sistemas Distribuídos e Mobile).</p>
+
+  <fieldset>
+    <legend>Conexão com a API</legend>
+    <label>URL base da API
+      <input id="apiUrl" value="http://127.0.0.1:8000">
+    </label>
+    <button onclick="carregar()">Atualizar lista</button>
+  </fieldset>
+
+  <div id="mensagem"></div>
+
+  <fieldset>
+    <legend>Nova tarefa (POST)</legend>
+    <input id="titulo" placeholder="Título (obrigatório, até 100 caracteres)" maxlength="100">
+    <textarea id="descricao" placeholder="Descrição (opcional)" rows="2"></textarea>
+    <select id="prioridade">
+      <option value="baixa">baixa</option>
+      <option value="media" selected>media</option>
+      <option value="alta">alta</option>
+    </select>
+    <input id="categoria" placeholder="Categoria (ex.: faculdade)" maxlength="50">
+    <button onclick="criar()">Criar tarefa</button>
+  </fieldset>
+
+  <fieldset>
+    <legend>Filtros (GET)</legend>
+    <select id="filtroConcluida" onchange="carregar()">
+      <option value="">Todas as situações</option>
+      <option value="false">Pendentes</option>
+      <option value="true">Concluídas</option>
+    </select>
+    <select id="filtroPrioridade" onchange="carregar()">
+      <option value="">Todas as prioridades</option>
+      <option value="baixa">baixa</option>
+      <option value="media">media</option>
+      <option value="alta">alta</option>
+    </select>
+  </fieldset>
+
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Título</th><th>Prioridade</th><th>Categoria</th><th>Ações</th></tr>
+    </thead>
+    <tbody id="lista"></tbody>
+  </table>
+
+  <script>
+    const base = () => document.getElementById('apiUrl').value.replace(/\/$/, '');
+
+    function avisar(texto, tipo) {
+      const el = document.getElementById('mensagem');
+      el.textContent = texto;
+      el.className = tipo;
+      el.style.display = 'block';
+    }
+
+    async function chamar(metodo, caminho, corpo) {
+      const opcoes = { method: metodo, headers: {} };
+      if (corpo !== undefined) {
+        opcoes.headers['Content-Type'] = 'application/json';
+        opcoes.body = JSON.stringify(corpo);
+      }
+      const resposta = await fetch(base() + caminho, opcoes);
+      const dados = await resposta.json().catch(() => ({}));
+      if (!resposta.ok) {
+        const detalhe = Array.isArray(dados.detail)
+          ? dados.detail.map(e => e.mensagem).join('; ')
+          : dados.detail;
+        throw new Error(`HTTP ${resposta.status}: ${detalhe || 'erro'}`);
+      }
+      return dados;
+    }
+
+    async function carregar() {
+      const params = new URLSearchParams();
+      const concluida = document.getElementById('filtroConcluida').value;
+      const prioridade = document.getElementById('filtroPrioridade').value;
+      if (concluida) params.set('concluida', concluida);
+      if (prioridade) params.set('prioridade', prioridade);
+      const query = params.toString() ? '?' + params.toString() : '';
+      try {
+        const tarefas = await chamar('GET', '/tasks' + query);
+        const corpo = document.getElementById('lista');
+        corpo.innerHTML = '';
+        tarefas.forEach(t => {
+          const tr = document.createElement('tr');
+          if (t.concluida) tr.className = 'concluida';
+          tr.innerHTML = `
+            <td>${t.id}</td>
+            <td>${escapar(t.titulo)}</td>
+            <td class="${t.prioridade === 'alta' ? 'alta' : ''}">${t.prioridade}</td>
+            <td>${escapar(t.categoria || '')}</td>
+            <td>
+              <button onclick="alternar(${t.id})">${t.concluida ? 'Reabrir' : 'Concluir'}</button>
+              <button onclick="remover(${t.id})">Excluir</button>
+            </td>`;
+          corpo.appendChild(tr);
+        });
+        avisar(`${tarefas.length} tarefa(s) carregada(s).`, 'ok');
+      } catch (e) {
+        avisar('Erro ao carregar: ' + e.message + ' — a API está rodando?', 'erro');
+      }
+    }
+
+    async function criar() {
+      const titulo = document.getElementById('titulo').value;
+      const corpo = {
+        titulo,
+        descricao: document.getElementById('descricao').value || null,
+        prioridade: document.getElementById('prioridade').value,
+        categoria: document.getElementById('categoria').value || null,
+        concluida: false,
+      };
+      try {
+        await chamar('POST', '/tasks', corpo);
+        document.getElementById('titulo').value = '';
+        document.getElementById('descricao').value = '';
+        document.getElementById('categoria').value = '';
+        avisar('Tarefa criada (201).', 'ok');
+        carregar();
+      } catch (e) {
+        avisar('Erro ao criar: ' + e.message, 'erro');
+      }
+    }
+
+    async function alternar(id) {
+      try {
+        // PUT substitui a tarefa inteira: busca os dados atuais e inverte só a situação
+        const atual = await chamar('GET', `/tasks/${id}`);
+        await chamar('PUT', `/tasks/${id}`, {
+          titulo: atual.titulo,
+          descricao: atual.descricao,
+          prioridade: atual.prioridade,
+          categoria: atual.categoria,
+          concluida: !atual.concluida,
+        });
+        avisar('Situação atualizada (200).', 'ok');
+        carregar();
+      } catch (e) {
+        avisar('Erro ao atualizar: ' + e.message, 'erro');
+      }
+    }
+
+    async function remover(id) {
+      if (!confirm(`Excluir a tarefa ${id}?`)) return;
+      try {
+        await chamar('DELETE', `/tasks/${id}`);
+        avisar('Tarefa removida (200).', 'ok');
+        carregar();
+      } catch (e) {
+        avisar('Erro ao excluir: ' + e.message, 'erro');
+      }
+    }
+
+    function escapar(texto) {
+      const div = document.createElement('div');
+      div.textContent = texto;
+      return div.innerHTML;
+    }
+
+    carregar();
+  </script>
+</body>
+</html>

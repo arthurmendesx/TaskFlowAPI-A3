@@ -74,6 +74,10 @@ curl -X POST http://127.0.0.1:8000/tasks \
 | Tarefa inexistente                | 404    | `{"detail": "Tarefa com id N não encontrada"}` |
 | Erro interno                      | 500    | `{"detail": "Erro interno do servidor"}` |
 
+## Front-end de demonstração
+
+Página simples em `frontend/index.html` (HTML e JavaScript puros) que consome a API: lista tarefas com filtros, cria, conclui/reabre e exclui. Com a API rodando, abra o arquivo no navegador. No campo "URL base da API" você pode trocar `http://127.0.0.1:8000` pelo endereço publicado.
+
 ## Documentação Swagger
 
 - Link público do Swagger: **[a definir após o deploy na Vercel]**

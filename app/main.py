@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.database import init_db
@@ -23,6 +24,13 @@ app = FastAPI(
     description="API REST para gerenciamento de tarefas pessoais (A3 - Sistemas Distribuídos e Mobile, UNIBH).",
     version="1.0.0",
     lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # demonstração: permite o front-end local consumir a API
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 app.include_router(tasks.router)
