@@ -2,7 +2,9 @@
 
 API REST para gerenciar tarefas pessoais (to-do list), desenvolvida como A3 da disciplina **Sistemas Distribuídos e Mobile** (UNIBH).
 
-Autor: Arthur Angonesi Mendes — 1261932194
+## Integrantes
+
+- Arthur Angonesi Mendes — RA 1261932194
 
 ## Tecnologias
 
@@ -44,6 +46,42 @@ app/
 tests/               # Testes automatizados
 docs/                # Documento inicial do projeto
 ```
+
+## Propósito da API
+
+Gerenciar tarefas pessoais (to-do list): criar, listar, consultar, atualizar e remover tarefas, organizadas por prioridade e categoria. A API é o back-end do projeto TaskFlow, integrável a qualquer front-end que consuma JSON via HTTP.
+
+## Forma de integração
+
+A API expõe um contrato REST em JSON. Um cliente (front-end, aplicativo mobile ou outro serviço) envia requisições HTTP para `/tasks` e recebe respostas em JSON, com os códigos de status descritos abaixo. A especificação completa, com exemplos de requisição e resposta, está disponível no Swagger.
+
+Exemplo com `curl`:
+
+```bash
+curl -X POST http://127.0.0.1:8000/tasks \
+  -H "Content-Type: application/json" \
+  -d '{"titulo": "Estudar", "prioridade": "alta"}'
+```
+
+## Principais retornos
+
+| Situação                          | Código | Corpo                                   |
+|-----------------------------------|--------|-----------------------------------------|
+| Tarefa criada                     | 201    | Tarefa criada, com `id` e `criada_em`   |
+| Consulta ou atualização concluída | 200    | Tarefa (ou lista de tarefas)            |
+| Remoção concluída                 | 200    | `{"mensagem": "Tarefa N removida com sucesso"}` |
+| Dados inválidos                   | 400    | `{"detail": [{"campo": ..., "mensagem": ...}]}` |
+| Tarefa inexistente                | 404    | `{"detail": "Tarefa com id N não encontrada"}` |
+| Erro interno                      | 500    | `{"detail": "Erro interno do servidor"}` |
+
+## Documentação Swagger
+
+- Link público do Swagger: **[a definir após o deploy na Vercel]**
+- Localmente: http://127.0.0.1:8000/docs (ReDoc em `/redoc`)
+
+## Vídeo de demonstração
+
+- Link do vídeo (até 5 minutos): **[a definir]**
 
 ## Como executar
 
@@ -116,4 +154,5 @@ Tabela `tasks`:
 ## Documentação
 
 - [Documento inicial (descrição, tema e planejamento)](docs/documento-inicial.md)
+- [Artigo (PDF)](docs/artigo-taskflow-api.pdf)
 - [Documento original no Google Docs](https://docs.google.com/document/d/1B1Y4yQ8sqyuAzHpqieK9BvF2DfVWYNIEcYH4p6ioymk/edit?tab=t.0)
