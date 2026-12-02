@@ -90,12 +90,12 @@ Observações: no plano gratuito, a API entra em repouso após um tempo sem uso 
 
 ## Documentação Swagger
 
-- Link público do Swagger: **[a definir após o deploy na Vercel]**
+- Link público do Swagger: https://taskflow-api-63ob.onrender.com/docs
 - Localmente: http://127.0.0.1:8000/docs (ReDoc em `/redoc`)
 
 ## Vídeo de demonstração
 
-- Link do vídeo (até 5 minutos): **[a definir]**
+- Link do vídeo (2:33, sem narração): https://drive.google.com/file/d/17nCuUzmyapicqbn-TPlj-30KB7vucIQC/view?usp=sharing
 
 ## Como executar
 
